@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 회식 메뉴 투표</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #378ADD;
+      --blue-dark: #185FA5;
+      --blue-light: #E6F1FB;
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #E1F5EE;
+      --gray-50: #F8F8F7;
+      --gray-100: #EFEFED;
+      --gray-200: #D3D1C7;
+      --gray-400: #888780;
+      --gray-700: #444441;
+      --gray-900: #1A1A18;
+      --red: #E24B4A;
+      --red-light: #FCEBEB;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: #F2F0EB;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--gray-900);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+    }
+
+    /* Header */
+    .page-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .page-header .badge {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gray-900);
+      line-height: 1.3;
+    }
+    .page-header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--gray-400);
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-100);
+      padding: 24px;
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 14px;
+    }
+
+    /* Voter grid */
+    .voter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .voter-btn {
+      padding: 11px 6px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      color: var(--gray-700);
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .voter-btn:hover {
+      border-color: var(--gray-200);
+      background: #fff;
+    }
+    .voter-btn.selected {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-weight: 700;
+    }
+
+    /* Already voted notice */
+    .notice {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #FAEEDA;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: #854F0B;
+      line-height: 1.5;
+    }
+
+    /* Menu grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .menu-card {
+      padding: 20px 12px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .menu-card:hover {
+      border-color: var(--gray-200);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+    .menu-card .emoji {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .menu-card .menu-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+    .menu-card.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .menu-card.selected .menu-name {
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    /* Memo */
+    .memo-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .memo-wrap label {
+      display: block;
+      font-size: 13px;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+    .memo-wrap textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      font-size: 14px;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--gray-900);
+      resize: vertical;
+      min-height: 72px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .memo-wrap textarea:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      max-width: 540px;
+      padding: 15px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .submit-btn:disabled {
+      background: var(--gray-200);
+      color: var(--gray-400);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Results */
+    .result-item { margin-bottom: 14px; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .result-menu-name { font-size: 14px; font-weight: 500; color: var(--gray-900); }
+    .result-count { font-size: 13px; color: var(--gray-400); }
+    .bar-bg {
+      height: 7px;
+      background: var(--gray-100);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .voter-names {
+      font-size: 11px;
+      color: var(--gray-400);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--gray-100);
+      margin: 16px 0;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-total { font-size: 13px; color: var(--gray-400); }
+    .not-voted { font-size: 12px; color: var(--red); }
+
+    /* Refresh btn */
+    .refresh-btn {
+      background: none;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--gray-400);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .refresh-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--gray-400);
+      font-size: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .voter-grid { grid-template-columns: repeat(2, 1fr); }
+      .page-header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="badge">🍽️ 서부본부 회식</div>
+    <h1>오늘 저녁 메뉴<br>투표해주세요!</h1>
+    <p>원하는 메뉴를 선택하고 투표 버튼을 눌러주세요</p>
+  </div>
+
+  <!-- 투표자 선택 -->
+  <div class="card">
+    <div class="section-label">01 · 투표자 선택</div>
+    <div class="voter-grid" id="voter-grid">
+      <button class="voter-btn" onclick="selectVoter('김완영')">김완영</button>
+      <button class="voter-btn" onclick="selectVoter('김봉균')">김봉균</button>
+      <button class="voter-btn" onclick="selectVoter('김수한')">김수한</button>
+      <button class="voter-btn" onclick="selectVoter('김수희')">김수희</button>
+      <button class="voter-btn" onclick="selectVoter('신동호')">신동호</button>
+      <button class="voter-btn" onclick="selectVoter('이경수')">이경수</button>
+      <button class="voter-btn" onclick="selectVoter('이기수')">이기수</button>
+      <button class="voter-btn" onclick="selectVoter('한동철')">한동철</button>
+    </div>
+    <div class="notice" id="already-notice"></div>
+  </div>
+
+  <!-- 메뉴 선택 -->
+  <div class="card">
+    <div class="section-label">02 · 메뉴 선택</div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="selectMenu('치킨')">
+        <div class="emoji">🍗</div>
+        <div class="menu-name">치킨</div>
+      </div>
+      <div class="menu-card" onclick="selectMenu('돼지고기')">
+        <div class="emoji">🥩</div>
+        <div class="menu-name">돼지고기</div>
+      </div>
+      <div class="menu-card" onclick="selectMenu('회')">
+        <div class="emoji">🐟</div>
+        <div class="menu-name">회</div>
+      </div>
+      <div class="menu-card" onclick="selectMenu('기타')">
+        <div class="emoji">✏️</div>
+        <div class="menu-name">기타</div>
+      </div>
+    </div>
+    <div class="memo-wrap" id="memo-wrap">
+      <label>기타 메뉴를 적어주세요</label>
+      <textarea id="memo-input" placeholder="예) 삼겹살, 초밥, 족발..."></textarea>
+    </div>
+  </div>
+
+  <!-- 제출 버튼 -->
+  <button class="submit-btn" id="submit-btn" onclick="submitVote()" disabled>투표하기</button>
+
+  <!-- 결과 -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="section-label" style="margin-bottom:0">📊 실시간 투표 현황</div>
+      <button class="refresh-btn" onclick="loadVotes()">새로고침</button>
+    </div>
+    <div id="results-area">
+      <div class="loading">투표 현황을 불러오는 중...</div>
+    </div>
+    <div class="divider"></div>
+    <div class="status-row">
+      <div class="status-total" id="status-total"></div>
+      <div class="not-voted" id="not-voted-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://umzjhgbfgpctkxzxvhmr.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtempoZ2JmZ3BjdGt4enh2aG1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMzM3NjMsImV4cCI6MjA5NTkwOTc2M30.dxYE3mni4oTpQr39lxA7brUEqfhDTLb14awvuiS9-qQ';
+
+    const MENUS = ['치킨', '돼지고기', '회', '기타'];
+    const MENU_ICONS = { '치킨': '🍗', '돼지고기': '🥩', '회': '🐟', '기타': '✏️' };
+    const VOTERS = ['김완영', '김봉균', '김수한', '김수희', '신동호', '이경수', '이기수', '한동철'];
+
+    let selectedVoter = null;
+    let selectedMenu = null;
+    let allVotes = [];
+
+    async function supabaseFetch(path, options = {}) {
+      const res = await fetch(SUPABASE_URL + path, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': options.prefer || ''
+        },
+        ...options
+      });
+      if (!res.ok) throw new Error(await res.text());
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#A32D2D' : '#0F6E56';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function selectVoter(name) {
+      selectedVoter = name;
+      document.querySelectorAll('.voter-btn').forEach(b => {
+        b.classList.toggle('selected', b.textContent === name);
+      });
+      const existing = allVotes.find(v => v.voter_name === name);
+      const notice = document.getElementById('already-notice');
+      if (existing) {
+        notice.style.display = 'block';
+        const memoText = existing.memo ? ` (${existing.memo})` : '';
+        notice.textContent = `⚠️ ${name}님은 이미 "${existing.menu}${memoText}"에 투표하셨습니다. 다시 투표하면 변경됩니다.`;
+      } else {
+        notice.style.display = 'none';
+      }
+      updateSubmitBtn();
+    }
+
+    function selectMenu(menu) {
+      selectedMenu = menu;
+      document.querySelectorAll('.menu-card').forEach(c => {
+        c.classList.toggle('selected', c.querySelector('.menu-name').textContent === menu);
+      });
+      document.getElementById('memo-wrap').style.display = menu === '기타' ? 'block' : 'none';
+      updateSubmitBtn();
+    }
+
+    function updateSubmitBtn() {
+      document.getElementById('submit-btn').disabled = !(selectedVoter && selectedMenu);
+    }
+
+    async function submitVote() {
+      if (!selectedVoter || !selectedMenu) return;
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      const memo = selectedMenu === '기타' ? document.getElementById('memo-input').value.trim() : null;
+      const existing = allVotes.find(v => v.voter_name === selectedVoter);
+
+      try {
+        if (existing) {
+          await supabaseFetch(`/rest/v1/votes?voter_name=eq.${encodeURIComponent(selectedVoter)}`, {
+            method: 'PATCH',
+            prefer: 'return=minimal',
+            body: JSON.stringify({ menu: selectedMenu, memo: memo })
+          });
+          showToast(`✅ ${selectedVoter}님 투표가 변경되었습니다!`);
+        } else {
+          await supabaseFetch('/rest/v1/votes', {
+            method: 'POST',
+            prefer: 'return=minimal',
+            body: JSON.stringify({ voter_name: selectedVoter, menu: selectedMenu, memo: memo })
+          });
+          showToast(`🎉 ${selectedVoter}님 투표 완료!`);
+        }
+        await loadVotes();
+      } catch (e) {
+        showToast('저장 실패: ' + e.message, true);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '투표하기';
+      updateSubmitBtn();
+    }
+
+    async function loadVotes() {
+      try {
+        allVotes = await supabaseFetch('/rest/v1/votes?select=*&order=created_at.asc') || [];
+        renderResults();
+        if (selectedVoter) selectVoter(selectedVoter);
+      } catch (e) {
+        document.getElementById('results-area').innerHTML = `<div class="loading" style="color:#E24B4A">결과를 불러올 수 없습니다</div>`;
+      }
+    }
+
+    function renderResults() {
+      const counts = {};
+      const votersByMenu = {};
+      MENUS.forEach(m => { counts[m] = 0; votersByMenu[m] = []; });
+
+      allVotes.forEach(v => {
+        if (counts[v.menu] !== undefined) {
+          counts[v.menu]++;
+          const label = v.memo ? `${v.voter_name}(${v.memo})` : v.voter_name;
+          votersByMenu[v.menu].push(label);
+        }
+      });
+
+      const total = allVotes.length;
+
+      if (total === 0) {
+        document.getElementById('results-area').innerHTML = '<div class="loading">아직 투표가 없습니다 🗳️</div>';
+      } else {
+        const sorted = [...MENUS].sort((a, b) => counts[b] - counts[a]);
+        document.getElementById('results-area').innerHTML = sorted.map(m => {
+          const cnt = counts[m];
+          const pct = Math.round((cnt / total) * 100);
+          const names = votersByMenu[m];
+          return `<div class="result-item">
+            <div class="result-row">
+              <span class="result-menu-name">${MENU_ICONS[m]} ${m}</span>
+              <span class="result-count">${cnt}표 · ${pct}%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            ${names.length > 0 ? `<div class="voter-names">${names.join(', ')}</div>` : ''}
+          </div>`;
+        }).join('');
+      }
+
+      document.getElementById('status-total').textContent = `총 ${total}명 참여`;
+      const votedNames = allVotes.map(v => v.voter_name);
+      const notVoted = VOTERS.filter(v => !votedNames.includes(v));
+      const notVotedEl = document.getElementById('not-voted-list');
+      if (notVoted.length > 0) {
+        notVotedEl.textContent = `미투표: ${notVoted.join(', ')}`;
+      } else {
+        notVotedEl.textContent = '🎊 모두 투표 완료!';
+        notVotedEl.style.color = '#1D9E75';
+      }
+    }
+
+    loadVotes();
+    setInterval(loadVotes, 15000);
+  </script>
+</body>
+</html>
